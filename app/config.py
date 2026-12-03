@@ -2,15 +2,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    # Migration switch. Keep the legacy provider until pykorail read-only
-    # verification is complete; reservation and payment are not changed by
-    # this setting yet.
-    korail_provider: str = "pykorail"
     telegram_bot_token: str = ""
     telegram_allowed_chat_ids: str = ""
     korail_id: str = ""
     korail_password: str = ""
-    korail_app_version: str = "7.0.8"
     korail_search_interval_seconds: float = 1.0
     korail_search_jitter_min_seconds: float = 0.0
     korail_search_jitter_max_seconds: float = 0.0
@@ -62,7 +57,7 @@ class Settings(BaseSettings):
         card_type = self.korail_card_type.strip().upper()
         if card_type not in {"J", "S"}:
             raise ValueError("KORAIL_CARD_TYPE must be J (personal) or S (corporate)")
-        from korail_mobile_api import CardPayment
+        from korail_py_sdk import CardPayment
         return CardPayment(**values, card_type=card_type)
 
 

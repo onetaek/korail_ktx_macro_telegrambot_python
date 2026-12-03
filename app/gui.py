@@ -63,7 +63,6 @@ class KorailGui:
         self.root = root
         # GUI uses the current provider directly; account, Telegram, and card
         # values are collected from the form and kept in memory for this run.
-        settings.korail_provider = "pykorail"
         ctk.set_appearance_mode("dark")
         ctk.set_default_color_theme("blue")
         self.root.title("KORAIL KTX 예약")
