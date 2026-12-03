@@ -68,7 +68,7 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-`pykorail`과 Windows·TLS 호환을 위한 `curl-cffi`가 `requirements.txt`를 통해 설치됩니다.
+KORAIL 통신은 `korail-py-SDK`를 사용하며, TLS 전송 의존성도 `requirements.txt`에서 함께 설치됩니다.
 
 ### 환경변수 설정
 
@@ -104,7 +104,7 @@ Telegram 명령:
 
 ## 3. Docker로 서버에 배포하기
 
-서버에는 Docker와 Docker Compose Plugin이 설치되어 있어야 합니다. `Dockerfile`은 Python 3.11 기반 이미지에서 `pykorail`을 설치하고, 비-root 사용자로 Telegram 봇을 실행합니다.
+서버에는 Docker와 Docker Compose Plugin이 설치되어 있어야 합니다. `Dockerfile`은 Python 3.11 기반 이미지에서 의존성을 설치하고, 비-root 사용자로 Telegram 봇을 실행합니다.
 
 ### 서버 준비
 
@@ -191,6 +191,6 @@ GUI에서는 입력창에서 직접 변경할 수 있습니다. Telegram에서�
 
 ## 주의 사항
 
-`pykorail`은 KORAIL의 공식 공개 API가 아닌 비공식 클라이언트입니다. 예약 요청은 실제 계정 상태를 변경할 수 있으므로 개인 계정으로 사용하고, KORAIL 정책과 서버 부하를 고려해야 합니다.
+`korail-py-SDK`는 KORAIL의 공식 API가 아닌 비공식 클라이언트입니다. SDK 저장소는 오프라인 테스트로 검증했으며, 실제 KORAIL 서비스의 로그인·예약·결제 성공을 보장하지 않습니다. 첫 적용 후에는 예약 기능을 끈 상태로 조회부터 확인하고, 미결제 예약과 결제 기능은 별도로 점검하세요. SDK의 거래 요청은 자동 재시도되지 않으므로 결과가 불확실하면 공식 앱·웹에서 예약 상태를 확인한 뒤 다음 조치를 결정해야 합니다.
 
 프로그램이 종료되면 메모리에 저장된 대화와 예약 작업은 사라집니다. Telegram 방식에서 `KORAIL_AUTO_PAYMENT_ENABLED=true`인 경우 예약 성공 직후 카드 결제를 시도하며, 카드 정보는 환경변수에서 읽어 메모리에서만 사용합니다. GUI 방식에서는 화면에서 입력한 카드 정보로 자동 결제를 선택할 수 있으며 파일에 저장하지 않습니다. 결제 실패 시 미결제 예약과 예약번호를 유지합니다. 예약 완료 후에는 GUI의 `3. 예약 취소` 버튼 또는 Telegram의 `/cancel` 명령으로 미결제 예약을 취소할 수 있습니다. 환불은 지원하지 않습니다.

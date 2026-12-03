@@ -14,12 +14,12 @@ def _service(reservation=None):
         )
     )
     service = object.__new__(KorailService)
-    service.provider = "pykorail"
+    service.provider = "korail-py-SDK"
     service.client = client
     return service, calls
 
 
-def test_pykorail_cancel_finds_and_cancels_reservation():
+def test_sdk_cancel_finds_and_cancels_reservation():
     reservation = object()
     service, calls = _service(reservation)
 
@@ -29,14 +29,14 @@ def test_pykorail_cancel_finds_and_cancels_reservation():
 
 
 @pytest.mark.parametrize("number", ["", "abc", "12-34"])
-def test_pykorail_cancel_rejects_invalid_reservation_number(number):
+def test_sdk_cancel_rejects_invalid_reservation_number(number):
     service, _ = _service()
 
     with pytest.raises(ValueError):
         service.cancel_reservation(number)
 
 
-def test_pykorail_cancel_reports_missing_reservation():
+def test_sdk_cancel_reports_missing_reservation():
     service, _ = _service(None)
 
     with pytest.raises(RuntimeError, match="찾지 못했습니다"):
