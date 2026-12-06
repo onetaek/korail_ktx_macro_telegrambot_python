@@ -38,7 +38,7 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
 
       - name: Build GUI executable
-        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name KorailReservationGui gui_main.py
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --collect-data korail_py_sdk --name KorailReservationGui gui_main.py
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
