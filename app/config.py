@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     korail_search_jitter_min_seconds: float = 0.0
     korail_search_jitter_max_seconds: float = 0.0
     korail_max_search_minutes: int = 10
+    korail_health_check_enabled: bool = False
+    korail_health_check_cron: str = "0 9 * * *"
     korail_auto_payment_enabled: bool = False
     korail_card_number: str = ""
     korail_card_password: str = ""
