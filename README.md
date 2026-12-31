@@ -144,6 +144,17 @@ KORAIL_CARD_INSTALLMENT=0
 KORAIL_CARD_TYPE=J
 ```
 
+### Docker 조회 상태 점검
+
+Docker에서만 정해진 시각에 서울 → 부산의 다음 날 열차를 조회할 수 있습니다. 로그인 또는 조회가 실패하면 `TELEGRAM_ALLOWED_CHAT_IDS`에 등록된 채팅으로 최초 실패를 알리고, 정상 조회로 돌아오면 복구를 알립니다. 조회 결과에 열차가 없어도 응답이 정상이면 성공입니다. 예약이나 결제는 실행하지 않습니다.
+
+```env
+KORAIL_HEALTH_CHECK_ENABLED=true
+KORAIL_HEALTH_CHECK_CRON="0 9 * * *"
+```
+
+크론식은 한국 시간 기준 `분 시 일 월 요일`의 5개 필드입니다. 위 예시는 매일 오전 9시입니다. 기본값은 `false`이며 GUI와 로컬 `python -m app.main`에는 적용되지 않습니다. 컨테이너를 재시작하면 장애 알림 상태가 초기화됩니다.
+
 ### 이미지 실행
 
 `docker-compose.prod.yml`은 `${IMAGE_NAME}:${IMAGE_TAG}` 이미지를 사용합니다.

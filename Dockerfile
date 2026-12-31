@@ -22,4 +22,4 @@ COPY app ./app
 RUN chown -R app:app /app
 USER app
 
-CMD ["python", "-m", "app.main"]
+CMD ["python", "-m", "app.docker_main"]

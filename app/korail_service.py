@@ -9,6 +9,12 @@ from .models import ConversationSession, PaymentStatus
 log = logging.getLogger(__name__)
 
 
+class KorailAccessError(RuntimeError):
+    def __init__(self, message: str, code: str):
+        super().__init__(message)
+        self.code = code
+
+
 @dataclass
 class ReservationResult:
     message: str
@@ -60,10 +66,11 @@ class KorailService:
             }.get(safe_code, "서버가 프로토콜 접근을 거절했습니다.")
             log.warning("KORAIL protocol access rejected: operation=%s, code=%s, sdk_version=%s",
                         operation, safe_code, self.client_version)
-            raise RuntimeError(
+            raise KorailAccessError(
                 f"{operation} 중 {reason} (코드: {safe_code})\n"
                 "정확한 원인은 서버 응답만으로 확정할 수 없습니다. "
-                "코레일 공식 앱/웹에서 이용 가능 여부를 확인하세요."
+                "코레일 공식 앱/웹에서 이용 가능 여부를 확인하세요.",
+                safe_code,
             ) from None
 
     def reserve_once(self, session: ConversationSession, card_payment=None) -> ReservationResult | None:
@@ -113,6 +120,10 @@ class KorailService:
 
     def preview(self, session: ConversationSession) -> list[object]:
         self.login(session)
+        return self.search(session)
+
+    def search(self, session: ConversationSession) -> list[object]:
+        """Search using an authenticated client without creating a reservation."""
         return [train for train in self._search_trains(session) if self._within_max_time(train, session.max_time)]
 
     @staticmethod
