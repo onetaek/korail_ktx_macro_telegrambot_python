@@ -37,8 +37,34 @@ class KorailService:
 
     def login(self, session: ConversationSession) -> None:
         log.info("Korail login started: user_type=%s", self._user_type(settings.korail_id))
-        self.client.login(settings.korail_id, settings.korail_password)
+        self._request("로그인", self.client.login, settings.korail_id, settings.korail_password)
         log.info("Korail login completed: provider=%s", self.provider)
+
+    def _request(self, operation, function, *args, **kwargs):
+        from korail_py_sdk import KorailDynaPathError
+
+        try:
+            return function(*args, **kwargs)
+        except KorailDynaPathError as exc:
+            code = getattr(exc, "code", None)
+            safe_code = code if isinstance(code, str) and (
+                (code.startswith("-") and code[1:].isascii() and code[1:].isdigit())
+                or code == "macro_err1"
+            ) else "미확인"
+            reason = {
+                "-8202": "서버가 네트워크 접근 정책에 따라 요청을 거절했습니다.",
+                "-8004": "서버가 클라이언트 검증 또는 자동화 관련 요청을 거절했습니다.",
+                "macro_err1": "서버가 클라이언트 검증 또는 자동화 관련 요청을 거절했습니다.",
+                "-2000": "서버의 프로토콜 검증에서 요청이 거절되었습니다.",
+                "-4001": "서버가 요청의 프로토콜 정보를 거절했습니다.",
+            }.get(safe_code, "서버가 프로토콜 접근을 거절했습니다.")
+            log.warning("KORAIL protocol access rejected: operation=%s, code=%s, sdk_version=%s",
+                        operation, safe_code, self.client_version)
+            raise RuntimeError(
+                f"{operation} 중 {reason} (코드: {safe_code})\n"
+                "정확한 원인은 서버 응답만으로 확정할 수 없습니다. "
+                "코레일 공식 앱/웹에서 이용 가능 여부를 확인하세요."
+            ) from None
 
     def reserve_once(self, session: ConversationSession, card_payment=None) -> ReservationResult | None:
         from korail_py_sdk import KorailReserveOption, KorailSoldOutError
@@ -62,7 +88,7 @@ class KorailService:
                 log.info("Train selected: train_no=%s, departure=%s", self._field(train, "train_no"), self._field(train, "departure_time"))
                 log.info("Reservation request started: provider=%s", self.provider)
                 try:
-                    hold = self.client.reservations.create(
+                    hold = self._request("예약", self.client.reservations.create,
                         train,
                         passengers=self._passenger_counts(session),
                         option=option,
@@ -79,10 +105,10 @@ class KorailService:
         """Cancel an existing unpaid reservation by reservation number."""
         if not reservation_number or not reservation_number.isdigit():
             raise ValueError("유효한 예약번호가 필요합니다.")
-        reservation = self.client.reservations.find(reservation_number)
+        reservation = self._request("예약 조회", self.client.reservations.find, reservation_number)
         if reservation is None:
             raise RuntimeError("예약번호에 해당하는 예약을 찾지 못했습니다.")
-        self.client.reservations.cancel(reservation)
+        self._request("예약 취소", self.client.reservations.cancel, reservation)
         log.info("Reservation cancelled: provider=%s", self.provider)
 
     def preview(self, session: ConversationSession) -> list[object]:
@@ -99,7 +125,7 @@ class KorailService:
         departure = datetime.strptime(
             f"{session.departure_date}{session.start_time}", "%Y%m%d%H%M"
         ).replace(tzinfo=timezone(timedelta(hours=9)))
-        result = self.client.trains.search(
+        result = self._request("열차 조회", self.client.trains.search,
             session.source_station,
             session.destination_station,
             depart_after=departure,
@@ -125,7 +151,7 @@ class KorailService:
         )
         log.info("Card payment started: provider=%s, reservation_number_present=%s", self.provider, bool(number))
         try:
-            payment = self.client.reservations.pay(hold, card)
+            payment = self._request("카드 결제", self.client.reservations.pay, hold, card)
         except Exception as exc:
             log.warning("Card payment request failed; unpaid reservation retained: provider=%s, error_type=%s",
                         self.provider, type(exc).__name__)
